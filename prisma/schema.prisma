@@ -1,0 +1,65 @@
+// schema.prisma
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE")
+}
+
+
+model Recipe {
+  id                 Int          @id @default(autoincrement())
+  name               String
+  prepTimeMinutes    Int?         @map("prep_time_minutes")
+  cookTimeMinutes    Int?         @map("cook_time_minutes")
+  servings           Int?
+  difficulty         String?
+  cuisine            String?
+  caloriesPerServing Int?         @map("calories_per_serving")
+  userId             Int?         @map("user_id")
+  image              String?
+  rating             Float?       // antes era Int
+  reviewCount        Int?         @map("review_count")
+  mealTypes          String[]     @map("meal_types") // antes era Int
+
+  ingredients  Ingredient[]
+  instructions Instruction[]
+  tags         Tag[]
+
+  @@map("recipes")
+}
+
+model Ingredient {
+  id       Int    @id @default(autoincrement())
+  recipeId Int    @map("recipe_id")
+  name     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, name])
+  @@map("ingredients")
+}
+
+model Instruction {
+  id          Int     @id @default(autoincrement())
+  recipeId    Int     @map("recipe_id")
+  description String?
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, description])
+  @@map("instructions")
+}
+
+model Tag {
+  id       Int    @id @default(autoincrement())
+  recipeId Int    @map("recipe_id")
+  name     String
+
+  recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  @@unique([recipeId, name])
+  @@map("tags")
+}
